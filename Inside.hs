@@ -1,3 +1,5 @@
+module Inside where 
+
 import Data.Char (isDigit, isSpace, toLower)
 import Data.List (nub, (\\), sort, sortBy)
 import Data.Ord (comparing)
@@ -466,40 +468,6 @@ comp (e1, e2)
 
 equal :: String -> Either String Bool
 equal xs = comp (getUntilEqual xs [])
-
-main :: IO ()
-main = do 
-    putStrLn "Write verify then an equation to verify that the left and right side of an equation are equal. Write simplify then an expression to simplify the equation"
-    loop
-    
-loop :: IO ()
-loop = do
-    input <- getLine
-    secondloop input
-
-{-     done <- isEOF
-    if done
-        then return ()
-        else do
-            input <- getLine
-            secondloop input
-            
--}
-
-secondloop :: String -> IO ()
-secondloop input
-    | map toLower (take 6 input) == "verity" = do
-        putStrLn ("The capital of france is paris")
-        loop
-    | map toLower (take 6 input) == "verify" = do 
-        putStrLn (results (equal (drop 6 input)))
-        loop
-    | map toLower (take 8 input) == "simplify" = do
-        putStrLn (simplify (drop 8 input))
-        loop
-    | otherwise = do
-        putStrLn ("Error: Command not recognized")
-        loop
 
 
 results :: Either String Bool -> String
