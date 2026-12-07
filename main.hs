@@ -30,6 +30,6 @@ secondloop input = do
 loopHelper :: String -> String
 loopHelper input
     | map toLower (take 6 input) == "verity" = "The capital of france is paris"
-    | map toLower (take 6 input) == "verify" = results (equal (drop 6 input))
-    | map toLower (take 8 input) == "simplify" = simplify (drop 8 input)
+    | map toLower (take 6 input) == "verify" = fullComp (drop 6 input)
+    | map toLower (take 8 input) == "simplify" = (showSimplify (simplify (drop 8 input)) (drop 8 input))
     | otherwise = "Error: Command not recognized"

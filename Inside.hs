@@ -450,6 +450,20 @@ getUntilEqual ('=' : things) [] = ("+","Invalid syntax") -- "+" represents error
 getUntilEqual ('=' : things) parsed = (parsed, things)
 getUntilEqual (parsand : things) parsed = getUntilEqual things (parsed ++ [parsand])
 
+addToLastElem :: [[a]] -> a -> [[a]]
+addToLastElem xs x = (init xs) ++ (tail xs ++ [[x]])
+
+eqToExprs :: String -> [String] -> [String]
+eqToExprs ('=' : things) [] = []
+eqToExprs things [] = eqToExprs (tail things) [[head things]]
+eqToExprs ('=' : things) parsed 
+    | second == '=' = eqToExprs  (things) parsed
+    | otherwise = eqToExprs (tail things) (parsed ++ [[second]])
+    where
+        second = head things
+eqToExprs (parsand : things) parsed = eqToExprs things (addToLastElem parsed parsand)
+eqToExprs [] parsed = parsed
+
 basicallyEverything :: String -> Set.Set Polynomial
 basicallyEverything str = finalstep (termify (canonize (compparse str)))
 
@@ -465,6 +479,22 @@ comp (e1, e2)
     where
         leftside = canonize (compparse e1)
         rightside = canonize (compparse e2)
+
+simplifyAllSides :: String -> [Either String (Set.Set Polynomial)]
+simplifyAllSides xs = map simplify (eqToExprs xs [])
+
+checking :: [Either String (Set.Set Polynomial)] -> [Set.Set Polynomial] -> Either String Bool
+checking (parsand : toParse) [] = case parsand of
+    Left err -> Left err
+    Right eq -> checking toParse [eq]
+checking (parsand : toParse) xs = case parsand of
+    Left err -> Left err
+    Right eq | elem eq xs -> checking toParse xs
+        | otherwise -> Right False
+checking [] xs = Right True
+
+fullComp :: String -> String
+fullComp xs = results (checking (simplifyAllSides xs) [])
 
 equal :: String -> Either String Bool
 equal xs
@@ -529,12 +559,17 @@ getRidJust :: Maybe Int -> Int
 getRidJust (Just x) = x
 getRidJust Nothing = 0
 
-simplify :: String -> String
+simplify :: String -> Either String (Set.Set Polynomial)
 simplify xs
-    | getUntilEqual xs [] /= ("+","No Equal Sign") = "Error: Not an expression"
-    | exp == (Error 0) = "Error: One side empty"
-    | exp == (Error 1) = "Error: Invalid math syntax"
-    | elem exp [(Error 2),(Error 3)] = "Error: Not a polynomial"
-    | otherwise = reverseParse (orderByPower (finalstep (termify exp)) (getVarsOfTokens (tokenize xs [])))
+    | getUntilEqual xs [] /= ("+","No Equal Sign") = Left "Error: Not an expression"
+    | exp == (Error 0) = Left "Error: Empty"
+    | exp == (Error 1) = Left "Error: Invalid math syntax"
+    | elem exp [(Error 2),(Error 3)] = Left "Error: Not a polynomial"
+    | otherwise = Right (finalstep (termify exp))
     where
         exp = canonize (compparse xs)
+
+showSimplify :: Either String (Set.Set Polynomial) -> String-> String
+showSimplify xs eq = case xs of
+    Left err -> err
+    Right expr -> reverseParse (orderByPower expr (getVarsOfTokens (tokenize eq [])))
