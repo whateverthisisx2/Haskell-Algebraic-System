@@ -1,3 +1,5 @@
+module Main where
+
 import Inside
 import Data.Char (toLower)
 
@@ -21,16 +23,13 @@ loop = do
 -}
 
 secondloop :: String -> IO ()
-secondloop input
-    | map toLower (take 6 input) == "verity" = do
-        putStrLn ("The capital of france is paris")
-        loop
-    | map toLower (take 6 input) == "verify" = do 
-        putStrLn (results (equal (drop 6 input)))
-        loop
-    | map toLower (take 8 input) == "simplify" = do
-        putStrLn (simplify (drop 8 input))
-        loop
-    | otherwise = do
-        putStrLn ("Error: Command not recognized")
-        loop
+secondloop input = do
+    putStrLn (loopHelper input)
+    loop
+
+loopHelper :: String -> String
+loopHelper input
+    | map toLower (take 6 input) == "verity" = "The capital of france is paris"
+    | map toLower (take 6 input) == "verify" = results (equal (drop 6 input))
+    | map toLower (take 8 input) == "simplify" = simplify (drop 8 input)
+    | otherwise = "Error: Command not recognized"
