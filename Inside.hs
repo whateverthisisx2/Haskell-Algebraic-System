@@ -445,8 +445,8 @@ expandMul (Mul inside) = inside
 expandMul x = [x]
 
 getUntilEqual :: String -> String -> (String, String)
-getUntilEqual [] _ = ("+","Invalid syntax")
-getUntilEqual ('=' : things) [] = ("+","Invalid syntax") -- "#" represents error
+getUntilEqual [] _ = ("+","No Equal Sign")
+getUntilEqual ('=' : things) [] = ("+","Invalid syntax") -- "+" represents error
 getUntilEqual ('=' : things) parsed = (parsed, things)
 getUntilEqual (parsand : things) parsed = getUntilEqual things (parsed ++ [parsand])
 
@@ -467,8 +467,11 @@ comp (e1, e2)
         rightside = canonize (compparse e2)
 
 equal :: String -> Either String Bool
-equal xs = comp (getUntilEqual xs [])
-
+equal xs
+    | eq == ("+","No Equal Sign") = Left "Error: Not an identity"
+    | otherwise = comp (eq)
+    where
+        eq = getUntilEqual xs []
 
 results :: Either String Bool -> String
 results thing = case thing of
@@ -528,6 +531,7 @@ getRidJust Nothing = 0
 
 simplify :: String -> String
 simplify xs
+    | getUntilEqual xs [] /= ("+","No Equal Sign") = "Error: Not an expression"
     | exp == (Error 0) = "Error: One side empty"
     | exp == (Error 1) = "Error: Invalid math syntax"
     | elem exp [(Error 2),(Error 3)] = "Error: Not a polynomial"
